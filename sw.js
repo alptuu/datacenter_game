@@ -3,7 +3,7 @@
  * İlk açılıştan sonra internet olmadan da çalışır.
  * Dosyalar güncellendiğinde SURUM değerini artırın.
  */
-var SURUM = 'sunucu-v3';
+var SURUM = 'sunucu-v4';
 var DOSYALAR = [
   './',
   'index.html',

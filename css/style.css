@@ -180,4 +180,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 .admin tr.gizlenmis td { color: var(--gri); }
 .admin h3 { font-size: 26px; margin: 20px 0 6px; }
 .pin-kutu { max-width: 520px; }
+.admin .ayar-izgara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.admin .ayar-izgara label { font-size: 20px; }
+.admin .ayar-izgara input { display: block; width: 100%; margin-top: 6px; }
+.admin .rozet { font-size: 16px; padding: 4px 10px; border-radius: 8px; background: var(--yazi); color: var(--kasa); vertical-align: middle; margin-left: 8px; }
 .pin-kutu input { width: 100%; font-size: 36px; letter-spacing: 10px; margin: 8px 0; }

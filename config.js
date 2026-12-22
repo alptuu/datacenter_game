@@ -12,6 +12,8 @@ var KONFIG = {
   adimHz: 60,
 
   // ---- Sunucu yükü ----
+  // dogruArtis, yanlisArtis ve azalmaHizi admin panelinden de değiştirilebilir.
+  // Panelde kaydedilen değerler bu dosyadakilerin önüne geçer; "Varsayılana dön" buradaki değerlere döndürür.
   yuk: {
     dogruArtis: 10,     // Doğru sunucuya giden istek yükü bu kadar artırır (%)
     yanlisArtis: 18,    // Yanlış sunucuya giden istek yükü bu kadar artırır (%)

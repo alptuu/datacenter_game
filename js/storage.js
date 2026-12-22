@@ -6,6 +6,10 @@
   'use strict';
   var ONEK = 'sunucu:';
   var HZ = kok.KONFIG.adimHz;
+  // Admin panelinden değiştirilebilen yük ayarları. config.js'teki değerler varsayılandır.
+  var AYARLI = ['dogruArtis', 'yanlisArtis', 'azalmaHizi'];
+  var VARSAYILAN_YUK = {};
+  AYARLI.forEach(function (a) { VARSAYILAN_YUK[a] = kok.KONFIG.yuk[a]; });
   var kanal = null;
   try { kanal = new BroadcastChannel('sunucu-skor'); } catch (e) { /* eski tarayıcı */ }
 
@@ -103,7 +107,8 @@
       sil('aktifOyun');
       var oyunlar = this.oyunlar();
       oyunlar.push({ no: no, adim: kayit.adim, islenen: kayit.islenen, dogru: kayit.dogru, yanlis: kayit.yanlis,
-                     zaman: kayit.zaman, gecerli: kayit.gecerli, neden: kayit.neden });
+                     zaman: kayit.zaman, gecerli: kayit.gecerli, neden: kayit.neden,
+                     ayar: { dogru: kok.KONFIG.yuk.dogruArtis, yanlis: kok.KONFIG.yuk.yanlisArtis, azalma: kok.KONFIG.yuk.azalmaHizi } });
       yaz('oyunlar', oyunlar);
       var sonuc = { yeniRekor: false, onceki: null };
       if (!kayit.gecerli) {
@@ -185,9 +190,33 @@
       duyur({ tur: 'duzeltme' });
     },
 
+    // ---- Oyun ayarları (admin) ----
+    AYARLI: AYARLI,
+    varsayilanYuk: function () { return Object.assign({}, VARSAYILAN_YUK); },
+    oyunAyarlari: function () { return oku('oyunAyar', null); },
+    // Kayıtlı ayarları KONFIG'e uygular; sonraki oyunlar bu değerlerle başlar
+    oyunAyarlariniUygula: function () {
+      var v = oku('oyunAyar', null) || {};
+      AYARLI.forEach(function (a) {
+        kok.KONFIG.yuk[a] = typeof v[a] === 'number' && isFinite(v[a]) ? v[a] : VARSAYILAN_YUK[a];
+      });
+    },
+    oyunAyarYaz: function (v) {
+      var temiz = {};
+      AYARLI.forEach(function (a) { if (typeof v[a] === 'number' && isFinite(v[a])) temiz[a] = v[a]; });
+      temiz.degisim = Date.now();
+      yaz('oyunAyar', temiz);
+      this.oyunAyarlariniUygula();
+    },
+    oyunAyarSifirla: function () { sil('oyunAyar'); this.oyunAyarlariniUygula(); },
+    ozelAyarVarMi: function () {
+      return AYARLI.some(function (a) { return kok.KONFIG.yuk[a] !== VARSAYILAN_YUK[a]; });
+    },
+
     oku: oku, yaz: yaz, sil: sil,
     kanal: kanal
   };
 
+  Depo.oyunAyarlariniUygula();
   kok.Depo = Depo;
 })(window);

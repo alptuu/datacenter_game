@@ -142,6 +142,14 @@ Birinciye taç verilir, ilk sıra el değiştirince ekranda "YENİ LİDER" duyur
 - Toplam oyuncu ve oyun sayıları.
 - **CSV dışa aktar:** Excel'de Türkçe karakterler bozulmadan açılır (UTF-8 BOM, `;` ayırıcı). Öğrenci numaraları baştaki sıfırlarla birlikte metin olarak yazılır.
 - **JSON yedek al / yedekten geri yükle.** Geri yükleme mevcut kayıtların yerine geçer. Yedekte PIN yer almaz.
+- **Oyun ayarları:** doğru sunucuya giden isteğin yük artışı, yanlış sunucuya giden isteğin yük artışı ve
+  saniyelik yük azalması panelden değiştirilebilir. Değerler bu tarayıcıda saklanır, `config.js` değerlerinin önüne geçer
+  ve bir sonraki oyundan itibaren geçerli olur. **Dengeyi hesapla** düğmesi botları yeni değerlerle oynatıp tahmini
+  süreleri gösterir; acemi 25 saniyeden önce eleniyorsa ya da 150 saniyeyi geçen oyun varsa uyarır.
+  **Varsayılana dön** `config.js` değerlerine döndürür. Etkinlik başladıktan sonra değiştirmek, yeni skorların
+  eskilerle karşılaştırılmasını bozar; bu yüzden değerleri son denemede belirleyip etkinlik boyunca sabit tutun.
+  Her oyun kaydında o oyunun hangi değerlerle oynandığı da saklanır (JSON yedekte görünür).
+  Ayarlar JSON yedeğe dahil değildir ve "Bütün verileri sil" ile silinmez.
 - **Bütün verileri sil:** iki aşamalıdır. Önce düğmeye basılır, sonra kutuya `SİL` yazılıp onaylanır.
   Oyuncu, skor ve oyun kayıtları silinir; PIN ve ses ayarı kalır.
 
@@ -171,6 +179,7 @@ Kayıt formunda oyunculara verilerin etkinlikten sonra silineceği söylenmekted
 
 - [ ] Etkinlik bilgisayarında, etkinlikte kullanılacak tarayıcıyla (güncel Chrome veya Edge) site adresini açtınız.
 - [ ] Admin PIN'i belirlendi ve görevlilerle paylaşıldı.
+- [ ] Oyun ayarları kararlaştırıldı. Panelde "ÖZEL AYAR ETKİN" yazıyorsa değerlerin bilerek seçildiğinden emin olun.
 - [ ] İkinci ekranda `skor.html` tam ekran açıldı; bir deneme oyunu oynandı (deneme skor yazmaz).
 - [ ] Gerçek bir test kaydıyla bir oyun oynandı ve skor ikinci ekranda yenilenmeden göründü. Ardından bu skor admin panelinden silindi.
 - [ ] İnternet kapatılıp sayfa yenilendi; oyun ve skor tablosu açıldı.
@@ -200,7 +209,7 @@ Kayıt formunda oyunculara verilerin etkinlikten sonra silineceği söylenmekted
 
 ## Ayarlar ve denge
 
-Bütün değerler `config.js` içindedir: yük artışları, azalma hızı, geliş hızı, dalgalar, kuyruk sınırı,
+Yük artışları ve azalma hızı admin panelinden de değiştirilebilir (yukarıya bakın). Bütün değerlerin varsayılanları `config.js` içindedir: yük artışları, azalma hızı, geliş hızı, dalgalar, kuyruk sınırı,
 alıştırma süresi, kişi başı oyun sınırı, kapanış metni vb.
 
 Oyun mantığı ekran yenileme hızından bağımsızdır: saniyede sabit 60 adım ilerler ve skor adım sayısından hesaplanır.

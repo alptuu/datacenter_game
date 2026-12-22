@@ -107,6 +107,7 @@
       '<button type="button" class="ikincil" id="a-pin-degis">PIN değiştir</button>' +
       '<button type="button" class="tehlike" id="a-sil1">Bütün verileri sil</button></div>' +
       '<div id="a-alt"></div>' +
+      '<div id="a-ayar"></div>' +
       '<h3>Skorlar (' + tablo.length + ')</h3>';
     if (!tablo.length) html += '<p class="ince">Henüz skor yok.</p>';
     else {
@@ -150,6 +151,7 @@
     };
     $('a-pin-degis').onclick = pinDegistirFormu;
     $('a-sil1').onclick = silmeOnayi;
+    ayarBolumu();
 
     $('a-icerik').querySelectorAll('tr[data-no]').forEach(function (tr) {
       var no = tr.getAttribute('data-no');
@@ -166,6 +168,108 @@
         Depo.skorSil(no); panel();
       };
     });
+  }
+
+  // ---------------- Oyun ayarları ----------------
+  var AYAR_TANIM = [
+    { ad: 'dogruArtis', etiket: 'Doğru sunucu: yük artışı (%)', en: 1, cok: 50 },
+    { ad: 'yanlisArtis', etiket: 'Yanlış sunucu: yük artışı (%)', en: 1, cok: 100 },
+    { ad: 'azalmaHizi', etiket: 'Saniyelik yük azalması (%)', en: 0.5, cok: 30 }
+  ];
+  var PROFIL_ADI = { acemi: 'Acemi', orta: 'Orta', iyi: 'İyi', kusursuz: 'Kusursuza yakın' };
+
+  function sayiBicim(v) { return String(Math.round(v * 100) / 100).replace('.', ','); }
+
+  function ayarBolumu() {
+    var vars = Depo.varsayilanYuk(), ozel = Depo.ozelAyarVarMi();
+    var html = '<h3>Oyun ayarları' + (ozel ? ' <span class="rozet">ÖZEL AYAR ETKİN</span>' : '') + '</h3>' +
+      '<p class="ince">Değişiklik bir sonraki oyundan itibaren geçerlidir. Etkinlik başladıktan sonra değiştirmek, ' +
+      'yeni skorların eskilerle karşılaştırılmasını bozar.</p><div class="ayar-izgara">';
+    AYAR_TANIM.forEach(function (t) {
+      html += '<label>' + t.etiket + ' <span class="ince">(varsayılan ' + sayiBicim(vars[t.ad]) + ', ' +
+        sayiBicim(t.en) + '-' + t.cok + ')</span><input id="a-y-' + t.ad + '" inputmode="decimal" value="' + sayiBicim(K.yuk[t.ad]) + '"></label>';
+    });
+    html += '</div><div class="satir">' +
+      '<button type="button" class="ikincil" id="a-y-hesap">Dengeyi hesapla</button>' +
+      '<button type="button" class="birincil" id="a-y-kaydet">Kaydet</button>' +
+      '<button type="button" class="ikincil" id="a-y-sifirla"' + (ozel ? '' : ' disabled') + '>Varsayılana dön</button>' +
+      '<span id="a-y-hata" class="hata"></span></div><div id="a-y-sonuc"></div>';
+    $('a-ayar').innerHTML = html;
+    $('a-y-hesap').onclick = function () {
+      var v = ayarOku(); if (!v) return;
+      dengeGoster(v);
+    };
+    $('a-y-kaydet').onclick = function () {
+      var v = ayarOku(); if (!v) return;
+      var skorSayisi = Object.keys(Depo.skorlar()).length;
+      if (skorSayisi && !confirm('Tabloda ' + skorSayisi + ' skor var. Yük değerlerini değiştirmek yeni skorların eskilerle karşılaştırılmasını bozar. Kaydedilsin mi?')) return;
+      Depo.oyunAyarYaz(v);
+      kok.Oyun.bildir('Oyun ayarları kaydedildi. Sonraki oyundan itibaren geçerli.');
+      panel();
+    };
+    $('a-y-sifirla').onclick = function () {
+      Depo.oyunAyarSifirla();
+      kok.Oyun.bildir('Oyun ayarları config.js değerlerine döndü.');
+      panel();
+    };
+  }
+
+  function ayarOku() {
+    var v = {}, hata = '';
+    AYAR_TANIM.forEach(function (t) {
+      if (hata) return;
+      var ham = $('a-y-' + t.ad).value.trim().replace(',', '.');
+      var n = Number(ham);
+      if (ham === '' || !isFinite(n) || n < t.en || n > t.cok) hata = '"' + t.etiket + '" ' + sayiBicim(t.en) + ' ile ' + t.cok + ' arasında bir sayı olmalı.';
+      else v[t.ad] = n;
+    });
+    $('a-y-hata').textContent = hata;
+    return hata ? null : v;
+  }
+
+  // Botları bu değerlerle oynatır (her profil için 150 oyun); config.js'teki diğer değerler aynı kalır
+  function dengeGoster(yuk) {
+    var alan = $('a-y-sonuc');
+    alan.innerHTML = '<p>Hesaplanıyor…</p>';
+    $('a-y-hesap').disabled = true;
+    var konfig = Object.assign({}, K, { yuk: Object.assign({}, K.yuk, yuk) });
+    var profiller = ['acemi', 'orta', 'iyi', 'kusursuz'], sonuc = {}, i = 0, N = 150, TAVAN = 300;
+    function sirada() {
+      if (!$('a-y-sonuc')) return; // panel kapandı
+      if (i >= profiller.length) return bitti();
+      var ad = profiller[i++], s = [];
+      for (var n = 0; n < N; n++) {
+        var m = new OyunMantigi({ konfig: konfig, rastgele: BotOyuncu.mulberry32(1000 + n) });
+        var b = new BotOyuncu(ad, 7 + n * 31);
+        while (!m.bitti && m.sure() < TAVAN) { b.adim(m); m.adim(); }
+        s.push(m.sure());
+      }
+      s.sort(function (a, b) { return a - b; });
+      sonuc[ad] = { ortanca: s[Math.floor(N / 2)], enAz: s[0], enCok: s[N - 1], erken: s.filter(function (x) { return x < 25; }).length };
+      setTimeout(sirada, 0);
+    }
+    function bitti() {
+      $('a-y-hesap').disabled = false;
+      var f = function (x) { return x >= TAVAN ? TAVAN + '+' : x.toFixed(1).replace('.', ','); };
+      var html = '<table><thead><tr><th>Bot</th><th>Ortanca</th><th>En kısa</th><th>En uzun</th></tr></thead><tbody>';
+      profiller.forEach(function (p) {
+        var r = sonuc[p];
+        html += '<tr><td>' + PROFIL_ADI[p] + '</td><td>' + f(r.ortanca) + ' sn</td><td>' + f(r.enAz) + ' sn</td><td>' + f(r.enCok) + ' sn</td></tr>';
+      });
+      html += '</tbody></table>';
+      var notlar = [];
+      if (sonuc.acemi.erken) notlar.push('Acemi botun ' + sonuc.acemi.erken + '/' + N + ' oyunu 25 saniyeden önce bitti.');
+      var enUzun = Math.max(sonuc.acemi.enCok, sonuc.orta.enCok, sonuc.iyi.enCok, sonuc.kusursuz.enCok);
+      if (enUzun > 150) notlar.push('150 saniyeyi geçen oyun var (en uzun ' + f(enUzun) + ' sn). Stant kuyruğu uzayabilir.');
+      if (!(sonuc.acemi.ortanca < sonuc.orta.ortanca && sonuc.orta.ortanca < sonuc.iyi.ortanca && sonuc.iyi.ortanca <= sonuc.kusursuz.ortanca))
+        notlar.push('Beceri sıralaması bozuk: daha iyi oynayan bot daha uzun dayanmıyor.');
+      html += notlar.length
+        ? '<p class="hata">Dikkat: ' + notlar.join(' ') + '</p>'
+        : '<p class="bilgi">Hedeflere uygun: acemi 25 saniyeden önce elenmiyor, hiçbir oyun 150 saniyeyi geçmiyor, sıralama korunuyor.</p>';
+      html += '<p class="ince">Botlar insan oyuncunun yaklaşık bir modelidir; sonuçlar yön göstericidir.</p>';
+      $('a-y-sonuc').innerHTML = html;
+    }
+    setTimeout(sirada, 30);
   }
 
   function pinDegistirFormu() {
