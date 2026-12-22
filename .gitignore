@@ -1,0 +1,7 @@
+# Kişisel veri içerebilecek dışa aktarımlar depoya eklenmez
+*.csv
+sunucu-yedek-*.json
+sunucu-skorlar-*
+# Yerel geliştirme ayarları
+.claude/
+.DS_Store

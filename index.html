@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunucuyu Ayakta Tut · Acu Bilişim</title>
+<link rel="icon" type="image/png" href="assets/acu-bilisim-logo.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="kapsayici">
+  <canvas id="sahne"></canvas>
+
+  <!-- Bekleme ekranı -->
+  <section id="ekran-bekleme" class="ekran">
+    <div class="bekleme-sol">
+      <img class="logo" src="assets/acu-bilisim-logo.png" alt="Acu Bilişim logosu">
+      <h1 class="oyun-adi">Sunucuyu<br>Ayakta Tut</h1>
+      <p class="kural"><span class="simgeler"><i class="s s-daire"></i><i class="s s-kare"></i><i class="s s-ucgen"></i></span>İsteği aynı simgeli sunucuya gönder, hiçbir sunucuyu %100'e ulaştırma!</p>
+      <p class="cagri">Oynamak için <kbd>Enter</kbd>'a bas</p>
+    </div>
+    <div class="bekleme-sag panel">
+      <h2>En uzun ayakta kalanlar</h2>
+      <ol id="bekleme-tablo" class="tablo"></ol>
+    </div>
+    <div class="gosteri-etiket">GÖSTERİ</div>
+  </section>
+
+  <!-- Kayıt -->
+  <section id="ekran-kayit" class="ekran">
+    <form id="kayit-form" class="panel form" autocomplete="off" novalidate>
+      <h2>Kayıt</h2>
+      <label>Öğrenci numarası
+        <input id="k-no" name="no" inputmode="numeric" maxlength="9" placeholder="9 haneli numara" autocomplete="off">
+      </label>
+      <p id="k-hosgeldin" class="bilgi gizli"></p>
+      <label>Ad soyad
+        <input id="k-ad" name="ad" maxlength="60" placeholder="Ayşe Yılmaz" autocomplete="off">
+      </label>
+      <label>Skor tablosunda görünecek ad <span class="ince">(en fazla <span id="k-max"></span> karakter)</span>
+        <input id="k-gorunen" name="gorunen" placeholder="Ayşe Y." autocomplete="off">
+      </label>
+      <p id="k-hata" class="hata" role="alert"></p>
+      <div class="kvkk">
+        <strong>Verilerin hakkında:</strong> Ad soyad ve öğrenci numaran yalnızca kimlik kontrolü ve aynı kişinin
+        skorlarını birleştirmek için alınır. Bu bilgiler sadece bu bilgisayarda saklanır, hiçbir yere gönderilmez ve
+        etkinlikten sonra silinir. Seçtiğin <strong>görünen ad</strong> stanttaki herkese açık ekranlarda yer alır;
+        öğrenci numaran hiçbir ekranda gösterilmez.
+      </div>
+      <div class="dugmeler">
+        <button type="button" id="k-iptal" class="ikincil">Vazgeç (Esc)</button>
+        <button type="submit" class="birincil">Devam (Enter)</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Görevli onayı -->
+  <section id="ekran-onay" class="ekran">
+    <div class="panel onay">
+      <h2>Görevli onayı</h2>
+      <p>Kimlik kartını stant görevlisine göster.</p>
+      <dl>
+        <dt>Ad soyad</dt><dd id="o-ad"></dd>
+        <dt>Öğrenci no</dt><dd id="o-no"></dd>
+        <dt>Görünen ad</dt><dd id="o-gorunen"></dd>
+      </dl>
+      <p class="gorevli">Görevli: bilgiler doğruysa <kbd>Ctrl</kbd> + <kbd>Enter</kbd></p>
+      <p class="ince">Düzeltmek için <kbd>Esc</kbd></p>
+    </div>
+  </section>
+
+  <!-- Sonuç -->
+  <section id="ekran-sonuc" class="ekran">
+    <div class="panel sonuc">
+      <p id="s-neden" class="neden"></p>
+      <p class="sure-etiket">Site ayakta kaldı</p>
+      <p id="s-sure" class="buyuk-sure"></p>
+      <p id="s-kutlama" class="kutlama"></p>
+      <div id="s-ayrinti" class="ayrinti"></div>
+      <p class="ince">Devam etmek için <kbd>Enter</kbd></p>
+    </div>
+  </section>
+
+  <!-- Kapanış -->
+  <section id="ekran-kapanis" class="ekran">
+    <div class="panel kapanis">
+      <img class="logo" src="assets/acu-bilisim-logo.png" alt="Acu Bilişim logosu">
+      <div class="kapanis-metin">
+        <h2 id="kp-ad"></h2>
+        <p id="kp-alt" class="ince"></p>
+        <p id="kp-tanitim" class="tanitim"></p>
+        <p class="ince">Oynadığın için teşekkürler! <span id="kp-sayac"></span> · Geçmek için <kbd>Enter</kbd></p>
+      </div>
+      <figure id="kp-qr-alan" class="qr">
+        <img id="kp-qr" alt="Kulüp kayıt QR kodu">
+        <figcaption id="kp-qr-yazi"></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Admin paneli -->
+  <section id="ekran-admin" class="ekran admin">
+    <div class="panel admin-panel">
+      <div class="admin-ust">
+        <h2>Admin paneli</h2>
+        <button type="button" id="a-kapat" class="ikincil">Kapat (Esc)</button>
+      </div>
+      <div id="a-icerik"></div>
+    </div>
+  </section>
+
+  <div id="ust-dugmeler">
+    <button type="button" id="d-ayar" class="ikon-dugme" title="Admin paneli (Ctrl+Shift+Y)" aria-label="Admin paneli">
+      <svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5L19.4 13zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+    <button type="button" id="d-ses" class="ikon-dugme" title="Sesi aç/kapat (M)" aria-label="Sesi aç/kapat"></button>
+  </div>
+  <div id="bildirim" class="bildirim"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

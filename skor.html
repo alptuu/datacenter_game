@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skor Tablosu · Sunucuyu Ayakta Tut</title>
+<link rel="icon" type="image/png" href="assets/acu-bilisim-logo.png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/skor.css">
+</head>
+<body class="skor-sayfa">
+<div id="kapsayici">
+  <canvas id="kar"></canvas>
+  <header class="sk-ust">
+    <img class="sk-logo" src="assets/acu-bilisim-logo.png" alt="Acu Bilişim logosu">
+    <div>
+      <h1>Sunucuyu Ayakta Tut</h1>
+      <p>Siteyi en uzun ayakta tutanlar</p>
+    </div>
+    <div class="sk-sag">
+      <p class="sk-oyuncu"><b id="sk-oyuncu-sayi">0</b> oyuncu</p>
+      <p class="ince">Sen de dene: standa gel!</p>
+    </div>
+  </header>
+  <div class="sk-baslik"><span>Sıra</span><span>Ad</span><span>Süre</span><span>İstek</span></div>
+  <ol id="sk-liste" class="sk-liste"></ol>
+  <p id="sk-bos" class="sk-bos">Henüz skor yok. İlk oyuncu sen ol!</p>
+  <div id="sk-duyuru" class="sk-duyuru">
+    <div class="sk-duyuru-ic">
+      <svg class="sk-duyuru-tac" viewBox="-40 -32 80 56"><path d="M-30 18 L-34 -16 L-15 0 L0 -24 L15 0 L34 -16 L30 18 Z" fill="#f8f6f0" stroke="#1c1c28" stroke-width="3"/><circle cx="-34" cy="-16" r="5" fill="#91bfe5"/><circle cx="0" cy="-24" r="5" fill="#91bfe5"/><circle cx="34" cy="-16" r="5" fill="#91bfe5"/></svg>
+      <p class="sk-duyuru-baslik">YENİ LİDER</p>
+      <p id="sk-duyuru-ad" class="sk-duyuru-ad"></p>
+      <p id="sk-duyuru-sure" class="sk-duyuru-sure"></p>
+    </div>
+  </div>
+  <p id="sk-tam" class="sk-tam">Tam ekran için <kbd>F</kbd> veya tıkla</p>
+</div>
+<script src="config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/skor-sayfa.js"></script>
+</body>
+</html>
